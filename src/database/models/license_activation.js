@@ -20,15 +20,16 @@ module.exports = (sequelize, DataTypes) => {
     {
       id: {
         type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
       },
       license_id: {
         type: DataTypes.UUID,
-        allowNull:false,
-        references:{
-          model:"license",
-          key:"id"
-        }
+        allowNull: false,
+        references: {
+          model: "license",
+          key: "id",
+        },
       },
       installation_id: DataTypes.STRING,
       device_name: DataTypes.STRING,
@@ -38,7 +39,7 @@ module.exports = (sequelize, DataTypes) => {
     {
       sequelize,
       modelName: "LicenseActivation",
-      tableName: "licenseActivation"
+      tableName: "licenseActivation",
     }
   );
   return LicenseActivation;

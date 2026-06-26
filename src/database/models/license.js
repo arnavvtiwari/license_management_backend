@@ -13,6 +13,10 @@ module.exports = (sequelize, DataTypes) => {
       License.hasMany(models.LicenseActivation, {
         foreignKey: "license_id",
         as: "activations"
+      }),
+      License.belongsTo(models.user, {
+        foreignKey: "id",
+        as: "owner"
       })
     }
   }
@@ -22,12 +26,20 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
-        allowNull:false
+        allowNull: false,
       },
       license_key: {
         type: DataTypes.STRING,
         unique: true,
         allowNull: false,
+      },
+      user: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+          model: "users",
+          key: "id",
+        },
       },
       max_device: {
         type: DataTypes.INTEGER,
@@ -35,6 +47,10 @@ module.exports = (sequelize, DataTypes) => {
       },
       expire_at: {
         type: DataTypes.DATE,
+        allowNull: false,
+      },
+      status: {
+        type: DataTypes.STRING,
         allowNull: false,
       },
     },
