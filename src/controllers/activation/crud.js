@@ -41,11 +41,7 @@ const registerActivation = async (req, res) => {
         license_id: existing_license.id,
       },
     });
-    console.log(
-      existing_license.id,
-      key,
-      hashed_key
-    );
+    
     if (existing_license.max_device <= active_devices.length) {
       return res.status(400).json({
         success: false,
@@ -57,6 +53,7 @@ const registerActivation = async (req, res) => {
       device_name,
       license_id: existing_license.id,
       activated_at: new Date().toISOString(),
+      status:'ACTIVE'
     });
     return res.json({
       success: true,
@@ -101,7 +98,41 @@ const getAllActivations = async (req, res) => {
   }
 };
 
+const validateActivation = async (req, res) => {
+  const {installation_id} = req.body;
+  try {
+    const activation = await LicenseActivation.findOne({
+      where: {
+        installation_id,
+      },
+      include: [
+        {
+          model: license,
+          as: "license",
+        },
+      ],
+    });
+    if(!activation) return res.status(404).json({success:false, message:"No activation record found"});
+    if(activation.status !== 'ACTIVE' || activation.license.status !== 'ACTIVE') return res.status(403).json({success:false, message:"License is Inactive"});
+    if(activation.license.expire_at.getTime() < Date.now()) return res.status(403).json({success:false,message: "License has Expired" });
+
+    return res.status(200).json({
+      success: true,
+      message: `The license is active`,
+      expiry: activation.license.expire_at,
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success:false,
+      message:error.message
+    })
+  }
+}
+
 module.exports = {
   registerActivation,
   getAllActivations,
+  validateActivation
 };
