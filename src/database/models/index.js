@@ -23,7 +23,7 @@ if (config.use_env_variable) {
 } else {
   sequelize = new Sequelize(config.DB_NAME, config.DB_USERNAME, config.DB_PASSWORD, config);
 }
-fs
+fs 
   .readdirSync(__dirname)
   .filter(file => {
     return (

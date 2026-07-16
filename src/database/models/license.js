@@ -12,12 +12,13 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       License.hasMany(models.LicenseActivation, {
         foreignKey: "license_id",
-        as: "activations"
+        as: "activations",
       }),
-      License.belongsTo(models.user, {
-        foreignKey: "id",
-        as: "owner"
-      })
+        License.belongsTo(models.user, {
+          foreignKey: "user",
+          targetKey: "id",
+          as: "owner",
+        });
     }
   }
   License.init(
@@ -52,6 +53,10 @@ module.exports = (sequelize, DataTypes) => {
       status: {
         type: DataTypes.STRING,
         allowNull: false,
+      },
+      key: {
+        type: DataTypes.STRING,
+        unique: true,
       },
     },
     {

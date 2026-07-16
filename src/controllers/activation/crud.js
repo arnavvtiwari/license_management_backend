@@ -1,14 +1,15 @@
 const { LicenseActivation, license } = require("../../database/models");
 const crypto = require("crypto");
+const {Op} = require('sequelize')
 
 const registerActivation = async (req, res) => {
   try {
     const { key, device_name, installation_id } = req.body;
     const hashed_key = crypto.createHash("sha256").update(key).digest("hex");
     const existing_license = await license.findOne({
-      where:{
-        license_key: hashed_key
-    }
+      where: {
+        license_key: hashed_key,
+      },
     });
     if (!existing_license) {
       return res.status(400).json({
@@ -41,11 +42,11 @@ const registerActivation = async (req, res) => {
         license_id: existing_license.id,
       },
     });
-    
+
     if (existing_license.max_device <= active_devices.length) {
       return res.status(400).json({
         success: false,
-        messager: "Device Limit is reached for this License",
+        message: "Device Limit is reached for this License",
       });
     }
     await LicenseActivation.create({
@@ -53,7 +54,7 @@ const registerActivation = async (req, res) => {
       device_name,
       license_id: existing_license.id,
       activated_at: new Date().toISOString(),
-      status:'ACTIVE'
+      status: "ACTIVE",
     });
     return res.json({
       success: true,
@@ -99,7 +100,7 @@ const getAllActivations = async (req, res) => {
 };
 
 const validateActivation = async (req, res) => {
-  const {installation_id} = req.body;
+  const { installation_id } = req.body;
   try {
     const activation = await LicenseActivation.findOne({
       where: {
@@ -112,27 +113,71 @@ const validateActivation = async (req, res) => {
         },
       ],
     });
-    if(!activation) return res.status(404).json({success:false, message:"No activation record found"});
-    if(activation.status !== 'ACTIVE' || activation.license.status !== 'ACTIVE') return res.status(403).json({success:false, message:"License is Inactive"});
-    if(activation.license.expire_at.getTime() < Date.now()) return res.status(403).json({success:false,message: "License has Expired" });
+    if (!activation)
+      return res
+        .status(404)
+        .json({ success: false, message: "No activation record found" });
+    if (
+      activation.status !== "ACTIVE" ||
+      activation.license.status !== "ACTIVE"
+    )
+      return res
+        .status(403)
+        .json({ success: false, message: "License is Inactive" });
+    if (activation.license.expire_at.getTime() < Date.now())
+      return res
+        .status(403)
+        .json({ success: false, message: "License has Expired" });
 
     return res.status(200).json({
       success: true,
       message: `The license is active`,
       expiry: activation.license.expire_at,
     });
-
   } catch (error) {
     console.log(error);
     res.status(500).json({
-      success:false,
-      message:error.message
-    })
+      success: false,
+      message: error.message,
+    });
   }
-}
+};
+const getLatestActivation = async (req, res) => {
+  try {
+    const today = new Date();
 
+    const fiveDaysAgo = new Date(today);
+    fiveDaysAgo.setDate(fiveDaysAgo.getDate() - 5);
+
+    const todayTimestamp = today.getTime();
+    const fiveDaysAgoTimestamp = fiveDaysAgo.getTime();
+
+    const activations = await LicenseActivation.count({
+      where: {
+        activated_at: {
+          [Op.gte]: fiveDaysAgoTimestamp,
+          [Op.lte]: todayTimestamp,
+        },
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        activations,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 module.exports = {
   registerActivation,
   getAllActivations,
-  validateActivation
+  validateActivation,
+  getLatestActivation
 };

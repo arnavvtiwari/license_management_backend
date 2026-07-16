@@ -1,4 +1,4 @@
-const { license } = require("../../database/models");
+const { license, user:User } = require("../../database/models");
 const generator = require("../../utils/generator");
 const crypto = require("crypto");
 
@@ -15,6 +15,7 @@ const createLicense = async (req, res) => {
       max_device,
       user,
       status: "ACTIVE",
+      key: key
     });
     return res.status(201).json({
       success: true,
@@ -83,6 +84,13 @@ const getLicense = async (req, res) => {
       limit: size,
       offset,
       order: [["createdAt", order]],
+      include: [
+        {
+          model: User,
+          as: "owner",
+          attributes: ["id", "name", "email", "phone"],
+        },
+      ],
     });
     return res.status(200).json({
       success: true,
@@ -94,6 +102,7 @@ const getLicense = async (req, res) => {
           total: count,
           total_pages: Math.ceil(count / size),
           order,
+         
         },
       },
     });
