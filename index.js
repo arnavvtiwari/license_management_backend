@@ -4,6 +4,7 @@ const db = require("./src/database/models");
 require('dotenv').config();
 const router = require('./src/routes/index')
 const cors = require('cors')
+const {sequelize} = require('./src/database/models')
 
 const PORT = process.env.PORT || 3001;
 
