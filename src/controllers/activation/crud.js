@@ -59,6 +59,7 @@ const registerActivation = async (req, res) => {
     return res.json({
       success: true,
       message: "License activated",
+      expiry : existing_license.expire_at
     });
   } catch (error) {
     console.log(error);
@@ -100,7 +101,7 @@ const getAllActivations = async (req, res) => {
 };
 
 const validateActivation = async (req, res) => {
-  const { installation_id } = req.body;
+  const { installation_id, expire_at } = req.body;
   try {
     const activation = await LicenseActivation.findOne({
       where: {
